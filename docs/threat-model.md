@@ -1,7 +1,7 @@
 # Threat model — Caught Looking API
 
 - **Scope:** Public Go API (`backend/`) that proxies and caches MLB Stats API and Baseball Savant for the React SPA.
-- **Last updated:** 2026-08-14
+- **Last updated:** 2026-12-06
 - **Related:** [docs home](README.md), [docs/adr/](adr/) (cache TTLs, QPS), [docs/slo.md](slo.md) (informal latency targets), [backend HTTP security skill](../.claude/skills/backend-http-security/SKILL.md)
 
 **Who this is for:** Anyone who wants to understand what we protect and what we deliberately leave out — not only security specialists.
@@ -53,6 +53,7 @@ MLB Stats API / Baseball Savant (untrusted upstream)
 | Browser attacker | Clickjacking / MIME sniffing / referrer leak | `X-Frame-Options: DENY`, CSP `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` |
 | Misconfigured [CORS](README.md#a-few-terms-in-plain-words) | Cross-origin browser calls from unexpected sites | Explicit `ALLOWED_ORIGINS` / deploy `CORS_ALLOWED_ORIGINS` allowlist |
 | Compromised dependency | [RCE](README.md#a-few-terms-in-plain-words) / supply chain | CI `govulncheck` (Go) and `npm audit --audit-level=high` (frontend); optional Syft SBOM artifact on CI; Dependabot |
+| Pull request author (incl. Dependabot) | Untrusted PR code running with a write-scoped token via [`pull_request_target`](README.md#a-few-terms-in-plain-words) in the PR guide workflow | A repo Actions policy allows that event for `.github/workflows/pr-guide.yml` only (GitHub's default policy blocks it on public repos, so every other workflow stays blocked). The workflow runs only for same-repo PRs (`head.repo.full_name == github.repository`), checks out the **base** SHA, and only reads `git diff` metadata — it never executes PR code. No actor restriction, so `dependabot[bot]` can trigger it. See [GitHub's guidance](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target#default-policy-for-pull_request_target) |
 | Operator / deploy | Accidental spend | Scale-to-zero Cloud Run, low max instances, Artifact Registry cleanup; GCP billing budget recommended (ops, not code) |
 
 ## Explicit non-goals
@@ -71,6 +72,7 @@ MLB Stats API / Baseball Savant (untrusted upstream)
 5. **SPA CSP `style-src 'unsafe-inline'`** — React/Recharts inline styles require it; script injection is still blocked by `script-src 'self'`. Tighten later with nonces/hashes if the style surface shrinks.
 6. **API host in CSP** — `connect-src` allowlists the exact Cloud Run hostname(s), not a `*.run.app` wildcard (which would permit connecting to any Cloud Run service on the internet). Production and PR previews currently resolve `VITE_API_BASE` to two different valid aliases for the same Cloud Run service (see `frontend/public/_headers`'s comment); both are listed. If either alias, the region, or a custom domain changes, update `frontend/public/_headers` in the same change as `VITE_API_BASE`.
 7. **Probe misuse** — wiring `/ready` to live MLB checks would invent outages and fight scale-to-zero; keep readiness process-local only.
+8. **`pull_request_target` in PR guide** — the policy exception is safe only while the workflow never checks out or runs PR head code. A future edit here, or in the shared `danibsheehan/dani-actions` `pr-guide.yml` it calls, that does so would be a "pwn request" (untrusted code with a write token). Keep that workflow read-only toward PR code, and keep the policy scoped to that one file.
 
 ## Verification expectations
 
