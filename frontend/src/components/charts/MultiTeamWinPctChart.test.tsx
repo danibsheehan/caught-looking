@@ -115,7 +115,11 @@ describe('MultiTeamWinPctChart', () => {
       asyncWait,
     );
 
-    expect(await screen.findByText('Game #', undefined, asyncWait)).toBeInTheDocument();
+    // "Game #" also heads the accessible data table, so target the SVG axis label.
+    await waitFor(() => {
+      const matches = screen.getAllByText('Game #');
+      expect(matches.some((el) => el.closest('svg') !== null)).toBe(true);
+    }, asyncWait);
 
     await waitFor(() => {
       const legendItems = document.querySelectorAll('.recharts-legend-item-text');
