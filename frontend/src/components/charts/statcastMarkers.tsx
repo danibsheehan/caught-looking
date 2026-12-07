@@ -7,14 +7,16 @@ import {
 type ScatterShapeProps = {
   cx?: number;
   cy?: number;
-  fill?: string;
+  /** Recharts 3.11+ may pass a non-string fill (`RechartsFill`); only strings are applied. */
+  fill?: unknown;
   stroke?: string;
   strokeWidth?: number;
 };
 
 /** Recharts `<Scatter shape={...} />` — away (top) uses circles, home (bottom) diamonds. */
 export function StatcastScatterShapeDiamond(props: ScatterShapeProps) {
-  const { cx = 0, cy = 0, fill } = props;
+  const { cx = 0, cy = 0 } = props;
+  const fill = typeof props.fill === 'string' ? props.fill : undefined;
   const r = STATCAST_SCATTER_DOT_R;
   const sw = props.strokeWidth ?? 1;
   return (
@@ -29,7 +31,8 @@ export function StatcastScatterShapeDiamond(props: ScatterShapeProps) {
 }
 
 export function StatcastScatterShapeCircle(props: ScatterShapeProps) {
-  const { cx = 0, cy = 0, fill } = props;
+  const { cx = 0, cy = 0 } = props;
+  const fill = typeof props.fill === 'string' ? props.fill : undefined;
   const r = STATCAST_SCATTER_DOT_R;
   const sw = props.strokeWidth ?? 1;
   return (
