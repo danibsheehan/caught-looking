@@ -35,6 +35,7 @@ Design decisions live as short **Architecture Decision Records (ADRs)** under [`
 | **XSS (cross-site scripting)** | An attack where malicious script sneaks into a page and runs in a visitor’s browser. CSP and React’s escaping are our main defenses. |
 | **RCE (remote code execution)** | An attack that lets someone run arbitrary code on our server, typically via a compromised dependency. `govulncheck` and `npm audit` guard against known cases. |
 | **SBOM (software bill of materials)** | A generated inventory of every package the app depends on, so a new vulnerability can be checked against what we actually ship. |
+| **`pull_request_target`** | A GitHub Actions trigger that runs a workflow from the main branch’s code, with write access, when a pull request opens. We use it only so the PR guide can label and comment on PRs. GitHub blocks it on public repos unless a policy allows it. |
 | **Coverage / line rate** | The share of code lines that the tests actually run. CI fails when it drops below a set bar — see [Coverage gates](coverage.md). |
 | **Routine** | A Claude Code cloud agent that runs on a cron schedule instead of being triggered by a person — see [AI-assisted development & automation](automation.md). |
 
