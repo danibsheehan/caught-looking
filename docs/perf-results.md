@@ -9,7 +9,7 @@ run against a fixture upstream (no live MLB/Savant traffic) by a scheduled GitHu
 Regenerated weekly and on demand; a person still reviews and merges the PR it opens — see
 [docs/automation.md](automation.md).
 
-**Last updated:** 2026-12-01 · commit `a6d9d17` · [workflow run](https://github.com/danibsheehan/caught-looking/actions/runs/46579720839)
+**Last updated:** 2026-12-08 · commit `f95666c` · [workflow run](https://github.com/danibsheehan/caught-looking/actions/runs/47981334245)
 
 ## Latency sweep (ms)
 
