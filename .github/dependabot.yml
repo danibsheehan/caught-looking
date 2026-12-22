@@ -27,6 +27,11 @@ updates:
           # declares TS 7 support. Minor/patch bumps of TS 6.x still flow through.
           - dependency-name: "typescript"
             update-types: ["version-update:semver-major"]
+          # vite's sass peer range is ^1.70.0, so sass 2 fails `npm ci` with
+          # ERESOLVE (see PR #490). Remove once vite declares sass 2 support.
+          # Minor/patch bumps of sass 1.x still flow through.
+          - dependency-name: "sass"
+            update-types: ["version-update:semver-major"]
       groups:
           # vitest and @vitest/coverage-v8 have a strict peer dependency on
           # each other's exact version. Grouped ahead of npm-minor-and-patch
